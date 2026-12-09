@@ -1,9 +1,12 @@
 import './styles/styles.css';
 
-import { html, css } from 'lit';
+import { html, unsafeCSS } from 'lit';
 import { Router } from '@lit-labs/router';
 
 import 'bootstrap/dist/js/bootstrap.bundle.min.js';
+
+// styles
+import mainViewCSS from './styles/main-view.css?inline';
 
 // base
 import { BSLitElement } from './base/bs-lit-element.js';
@@ -14,7 +17,12 @@ import './components/toast-container.js';
 // views
 import './views/home-view.js';
 import './views/about-view.js';
-import './views/create-group-view.js'
+import './views/create-group-view.js';
+import './views/edit-group-view.js';
+import './views/group-view.js';
+import './views/player-form-view.js';
+import './views/create-gameplan-view.js';
+import './views/gameplan-view.js';
 
 import { createToastService } from './services/toast-service.js';
 
@@ -22,136 +30,24 @@ class MainView extends BSLitElement {
 
   static styles = [
     super.styles,
-    css`
-      :host {
-        display: block;
-        height: 100vh;
-      }
-
-      .app-layout {
-        display: flex;
-        height: 100%;
-      }
-
-      /* Sidebar */
-      .sidebar {
-        width: 240px;
-        min-width: 240px;
-        background-color: #212529;
-        color: #fff;
-        display: flex;
-        flex-direction: column;
-        transition: transform 0.3s ease;
-      }
-
-      .sidebar-header {
-        padding: 1.25rem 1rem;
-        border-bottom: 1px solid rgba(255,255,255,0.1);
-      }
-
-      .sidebar-header h5 {
-        margin: 0;
-        font-size: 1.1rem;
-        font-weight: 600;
-        color: #fff;
-      }
-
-      .sidebar-nav {
-        flex: 1;
-        padding: 0.5rem 0;
-        overflow-y: auto;
-      }
-
-      .sidebar-nav a {
-        display: block;
-        padding: 0.6rem 1rem;
-        color: rgba(255,255,255,0.7);
-        text-decoration: none;
-        font-size: 0.9rem;
-        transition: background-color 0.15s, color 0.15s;
-      }
-
-      .sidebar-nav a:hover {
-        background-color: rgba(255,255,255,0.1);
-        color: #fff;
-      }
-
-      /* Main content */
-      .main {
-        flex: 1;
-        display: flex;
-        flex-direction: column;
-        min-width: 0;
-      }
-
-      .topbar {
-        display: none;
-        padding: 0.75rem 1rem;
-        background-color: #f8f9fa;
-        border-bottom: 1px solid #dee2e6;
-      }
-
-      .menu-btn {
-        background: none;
-        border: 1px solid #dee2e6;
-        border-radius: 4px;
-        padding: 0.3rem 0.6rem;
-        font-size: 1.2rem;
-        cursor: pointer;
-        line-height: 1;
-      }
-
-      .content {
-        flex: 1;
-        padding: 1.5rem;
-        overflow-y: auto;
-      }
-
-      /* Overlay (mobile) */
-      .overlay {
-        display: none;
-        position: fixed;
-        inset: 0;
-        background-color: rgba(0,0,0,0.4);
-        z-index: 999;
-      }
-
-      /* Responsive: mobile < 768px */
-      @media (max-width: 767px) {
-        .sidebar {
-          position: fixed;
-          top: 0;
-          left: 0;
-          bottom: 0;
-          z-index: 1000;
-          transform: translateX(-100%);
-        }
-
-        .sidebar.open {
-          transform: translateX(0);
-        }
-
-        .overlay.open {
-          display: block;
-        }
-
-        .topbar {
-          display: flex;
-          align-items: center;
-          gap: 0.75rem;
-        }
-      }
-    `
+    unsafeCSS(mainViewCSS)
   ];
 
   static properties = {
     _menuOpen: { state: true }
   };
 
+  // the order is important: 'new' has to be before ':planId'
   _router = new Router(this, [
     { path: '/', render: () => html`<home-view></home-view>` },
     { path: '/about', render: () => html`<about-view></about-view>` },
     { path: '/createGroup', render: () => html`<create-group-view></create-group-view>` },
+    { path: '/groups/:groupId', render: ({ groupId }) => html`<group-view .groupId=${groupId}></group-view>` },
+    { path: '/groups/:groupId/edit', render: ({ groupId }) => html`<edit-group-view .groupId=${groupId}></edit-group-view>` },
+    { path: '/groups/:groupId/players/new', render: ({ groupId }) => html`<player-form-view .groupId=${groupId}></player-form-view>` },
+    { path: '/groups/:groupId/players/:playerId/edit', render: ({ groupId, playerId }) => html`<player-form-view .groupId=${groupId} .playerId=${playerId}></player-form-view>` },
+    { path: '/groups/:groupId/gameplans/new', render: ({ groupId }) => html`<create-gameplan-view .groupId=${groupId}></create-gameplan-view>` },
+    { path: '/groups/:groupId/gameplans/:planId', render: ({ groupId, planId }) => html`<gameplan-view .groupId=${groupId} .planId=${planId}></gameplan-view>` },
     { path: '/*', render: () => html`<home-view></home-view>` }
   ]);
 
@@ -187,6 +83,7 @@ class MainView extends BSLitElement {
           <!-- add <a> tag for new hamburger menue  -->
           <div class="sidebar-nav" @click=${this._closeMenu}>
             <a href="/">Home</a>
+            <a href="/createGroup">Create Group</a>
             <a href="/about">About</a>
           </div>
         </nav>
@@ -213,4 +110,3 @@ class MainView extends BSLitElement {
 }
 
 customElements.define('main-view', MainView);
-

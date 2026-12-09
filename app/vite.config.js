@@ -5,10 +5,10 @@ export default {
   },
   server: {
     host: true,   // listen on all interfaces
-    port: 8081,   // dev-server for client has a different PORT than dev-server for backend
+    port: 8081,   // dev-server for client has a different PORT than the backend (3000)
     proxy: {
       '/api': {
-        target: 'http://localhost:8080',
+        target: `http://127.0.0.1:${process.env.PORT || 3000}`,
         changeOrigin: true,
       }
     }

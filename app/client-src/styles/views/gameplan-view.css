@@ -1,0 +1,90 @@
+:host {
+  display: block;
+}
+
+.back-link {
+  display: inline-block;
+  margin-bottom: 0.5rem;
+  text-decoration: none;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.teams-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1rem;
+}
+
+.color-dot {
+  display: inline-block;
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+  margin-right: 0.35rem;
+}
+
+.score {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+}
+
+.goal-input {
+  width: 3.75rem;
+  text-align: center;
+}
+
+.games-table tr.finished td {
+  background-color: #f1f8f4;
+}
+
+.danger-zone {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 2rem;
+  padding-top: 1rem;
+  border-top: 1px solid #dee2e6;
+}
+
+.print-only {
+  display: none;
+}
+
+/* REQ04: print version */
+@media print {
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only {
+    display: inline-block;
+  }
+
+  .goal-print {
+    min-width: 2rem;
+    border-bottom: 1px solid #000;
+    text-align: center;
+  }
+
+  .games-table tr.finished td {
+    background-color: transparent;
+  }
+
+  .teams-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  section {
+    break-inside: avoid;
+  }
+}

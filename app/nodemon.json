@@ -1,5 +1,5 @@
 {
   "watch": ["server.js", "api/"],
-  "ignore": ["client-src/", "api/items/data/", "api/images/data/"],
+  "ignore": ["client-src/", "api/groups/data/", "api/items/data/", "api/images/data/"],
   "ext": "js,json"
 }

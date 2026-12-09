@@ -1,14 +1,39 @@
-### get all groups
-GET http://localhost:8080/api/groups
+@baseUrl = http://localhost:3000/api/groups
+@groupId = 00000000-0000-0000-0000-000000000000
+@playerId = 00000000-0000-0000-0000-000000000000
 
-### get single item
-#GET https://localhost:8080/api/items/4ed72030-fb78-46a2-b1e5-ae00f1c300b7
+### get all groups (summary)
+GET {{baseUrl}}
 
-### create a new item
-#POST https://localhost:8080/api/items
-#Content-Type: application/json
+### get a single group (with players and gameplans)
+GET {{baseUrl}}/{{groupId}}
 
-#{"name": "item4"}
+### create a new group
+POST {{baseUrl}}
+Content-Type: application/json
 
-### delete an item
-#DELETE https://localhost:8080/api/items/4ed72030-fb78-46a2-b1e5-ae00f1c300b7
+{"name": "Hallenfussball"}
+
+### rename a group
+PUT {{baseUrl}}/{{groupId}}
+Content-Type: application/json
+
+{"name": "Hallenfussball Winter"}
+
+### delete a group
+DELETE {{baseUrl}}/{{groupId}}
+
+### add a player
+POST {{baseUrl}}/{{groupId}}/players
+Content-Type: application/json
+
+{"name": "Max", "skills": {"offense": 7, "defense": 5}, "goalkeeperOnly": false}
+
+### edit a player
+PUT {{baseUrl}}/{{groupId}}/players/{{playerId}}
+Content-Type: application/json
+
+{"name": "Max", "skills": {"offense": 8, "defense": 5}, "goalkeeperOnly": false}
+
+### delete a player
+DELETE {{baseUrl}}/{{groupId}}/players/{{playerId}}

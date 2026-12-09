@@ -1,0 +1,65 @@
+:host {
+  display: block;
+}
+
+.player {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.avatar-initials {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #dee2e6;
+  color: #495057;
+  font-weight: 600;
+}
+
+.info {
+  flex: 1;
+  min-width: 0;
+}
+
+.name {
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.skills {
+  font-size: 0.85rem;
+  display: flex;
+  gap: 0.75rem;
+}
+
+.actions {
+  display: flex;
+  gap: 0.25rem;
+  flex-shrink: 0;
+}
+
+/* smaller version in the team columns */
+:host([compact]) .avatar {
+  width: 32px;
+  height: 32px;
+  font-size: 0.75rem;
+}
+
+:host([compact]) .name {
+  font-size: 0.9rem;
+}
+
+:host([compact]) .skills {
+  font-size: 0.75rem;
+}

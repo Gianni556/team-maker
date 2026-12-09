@@ -11,7 +11,8 @@ const __dirname = dirname(__filename);
 const CLIENT_FOLDER = `client-dist`;
 
 const app = express();
-const PORT = 8080;
+// 8080 is used by other software on some pcs (e.g. MiniTool ShadowMaker) -> 3000
+const PORT = Number(process.env.PORT) || 3000;
 
 
 app.use(express.static(CLIENT_FOLDER));

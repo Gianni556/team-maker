@@ -11,17 +11,32 @@ export class BSLitElement extends LitElement {
     _newSite : { state : false }
   }
 
+  /**
+   * Navigates to a other site without reloading the whole page.
+   * The router (in main.js) listens to 'popstate' and renders the new view.
+   */
+  navigate (goTo) {
+    window.history.pushState({}, '', goTo);
+    window.dispatchEvent(new PopStateEvent('popstate'));
+  }
+
   updateSite (whereAt, goTo) {
     this._lastSite = whereAt;
     this._newSite = goTo;
-    window.location.href = goTo;
+    this.navigate(goTo);
     return;
   }
 
-  oldSite (whereAt) {
-    window.location.href = this._lastSite;
-    this._newSite = this._lastSite;
-    this._lastSite = whereAt;
+  /**
+   * Goes back to the last site. If there is no history (e.g. link opened
+   * directly) it goes to the given fallback.
+   */
+  oldSite (fallback = '/') {
+    if (window.history.length > 1) {
+      window.history.back();
+    } else {
+      this.navigate(fallback);
+    }
     return;
   }
 

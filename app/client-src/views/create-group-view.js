@@ -1,60 +1,88 @@
-import { html } from 'lit';
+import { html, unsafeCSS } from 'lit';
 
+// styles
+import createGroupViewCSS from '../styles/views/create-group-view.css?inline';
+
+// base
 import { BSLitElement } from '../base/bs-lit-element';
+
+// services
+import { api } from '../services/api-service.js';
+import { getToastService } from '../services/toast-service.js';
+import { controlInputText } from '../services/validation-service.js';
 
 class CreateGroup extends BSLitElement {
     static styles = [
-        super.styles
+        super.styles,
+        unsafeCSS(createGroupViewCSS)
     ]
 
     static properties = {
+        _error: { state: true },
+        _saving: { state: true }
     }
 
     constructor() {
         super()
+        this._error = '';
+        this._saving = false;
     }
 
-    _createGroup() {
+    async _createGroup(event) {
+        event.preventDefault();
+
         let input = this.renderRoot.getElementById('input-group-name');
-        let inputTest = input.value.trim();
-        let err = this._controlInputText(inputTest, input);
-        
+        let inputText = input.value.trim();
+        let err = controlInputText(inputText, 'Group Name');
+
         if(err) {
-            // Toast service aufrufen
-            console.log(err);
+            this._error = err;
+            getToastService().showToast(err, 'danger');
             return;
         }
 
-        // Toast service aufrufen das alles passt
-        console.log('everything is fine');
+        this._error = '';
+        this._saving = true;
 
-        // function from BSLitElement. Update the site and remembers the old
-        this.updateSite('/createGroup', '/');
+        try {
+            const group = await api.createGroup(inputText);
+            getToastService().showToast(`Group '${group.name}' created`);
 
-        
-    }
-
-    _controlInputText(text, tag) {
-        text = text.trim();
-
-        // regex that controls that there are only character A-Z and a-z and number between 0-9
-        if (!(/^[a-zA-Z0-9 ]+$/.test(text))) {
-            return `Only characters A-Z and numbers 0-9 are allowed in input field ${tag.getAttribute('name')}`;    
+            // function from BSLitElement. Update the site and remembers the old
+            this.updateSite('/createGroup', `/groups/${group.id}`);
+        } catch (error) {
+            getToastService().showToast(`Could not create the group: ${error.message}`, 'danger');
+        } finally {
+            this._saving = false;
         }
-        return;
     }
 
     render() {
         return html`
             <h1>Create Group</h1>
-            <div>
-                <div>
-                    <label for="group-name">Group Name:</label>
-                    <input type="text" id="input-group-name" name="group-name" placeholder="Volleyball hobby group" />
+            <p class="text-body-secondary">
+                Create a group for everyone who could participate. The players are added afterwards.
+            </p>
+
+            <form class="card form-card" @submit=${this._createGroup}>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label class="form-label" for="input-group-name">Group Name</label>
+                        <input type="text"
+                               class="form-control ${this._error ? 'is-invalid' : ''}"
+                               id="input-group-name"
+                               name="group-name"
+                               placeholder="Volleyball hobby group"
+                               autofocus />
+                        <div class="invalid-feedback">${this._error}</div>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary" ?disabled=${this._saving}>Create Group</button>
+                        <button type="button" class="btn btn-outline-secondary" @click=${() => this.oldSite('/')}>Cancel</button>
+                    </div>
                 </div>
-                <button @click=${this._createGroup}>Create Group</button>
-                <button @click=${() => this.oldSite('/createGroup')}>Cancel</button>
-            </div>
+            </form>
         `;
     }
 }
